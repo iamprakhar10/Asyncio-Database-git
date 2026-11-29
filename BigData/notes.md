@@ -406,6 +406,38 @@ But there are exceptions where additional copies can exist.
 - If you use Python UDFs, data is transferred between JVM and Python worker processes, creating additional memory overhead.
 - If you create a Spark DataFrame from an existing Pandas DataFrame, both representations may temporarily occupy memory.
 
+##### Spark vs hadoop
+Spark was developed partly to overcome performance limitations of Hadoop MapReduce, particularly by making better use of RAM. But there's an important distinction: Hadoop and MapReduce are not the same thing.
+
+Hadoop is an ecosystem with three major components:
+1. HDFS: A distributed file system that stores data across multiple machines.
+2. YARN: A cluster resource manager that allocates CPU and memory to applications.
+3. MapReduce: A distributed processing engine that performs computations across machines.
+
+Spark primarily competes with Hadoop MapReduce, not with the entire Hadoop ecosystem.
+
+Now, here's why Spark can be faster.
+
+Imagine you're processing 100 GB of data through five consecutive transformations.
+
+With traditional Hadoop MapReduce, you would often execute multiple jobs, writing intermediate results to disk and reading them back for subsequent jobs. Disk I/O introduces significant overhead.
+
+Spark can combine operations into a more efficient execution plan, process intermediate data through memory, and cache datasets in RAM when they're reused. This can reduce unnecessary disk operations and make iterative computations, such as machine learning algorithms, substantially faster. 
+Apache Spark
+
+
+But here's an important correction: Spark doesn't simply store everything in RAM. It still reads from persistent storage like S3 or HDFS, uses disks for shuffling, and spills intermediate data to disk when memory is insufficient. And Hadoop MapReduce also uses RAM during processing. 
+
+Another interesting point is that Spark and Hadoop can work together. You could have HDFS storing your dataset, YARN managing your worker machines, and Spark executing your computations.
+
+So remember this distinction: HDFS handles storage, YARN handles resource management, and Spark or MapReduce handles distributed processing.
+
+Spark is generally more flexible and often faster than MapReduce, especially for multi-step and iterative workloads. But the improvement isn't just RAM usage; Spark also has a more sophisticated execution model that avoids unnecessary work.
+
+
+Historically, Google first tackled storage with a distributed file system, because one machine couldn't hold all the data reliably. Then they tackled processing with MapReduce, because one computer would take too long to analyze it. Hadoop followed that pattern. HDFS for storage, then processing. Spark came later to make processing faster and more flexible, especially for iterative work. So Spark wasn't originally created to solve the storage limit. It built on distributed storage and improved processing.
+
+HDFS is distributed storage. YARN manages cluster resources, like CPU and RAM, across worker machines, but it doesn't actually process the data itself. Spark or MapReduce does that. So think, HDFS stores, YARN allocates resources, Spark computes.
 
 ##### DataFrame 
 Databases store tables, they optimize for query and storage, 
@@ -445,3 +477,133 @@ PySpark can start doing the job and start executing the plan
 - Fast
 - No INfrastructure
 - Small data
+
+## spark continued
+
+A worker machine can host multiple executors
+Within one worker machine runs the executor process.
+
+Every executor process for a spark job is configured to have specific RAM, cores ...
+
+*Executor process*
+It's a JVM process which provide runtime evironment to execute java 
+bytecode
+
+*Driver Process*
+It's also a JVM process, but it's responsibility is to coordinate with multiple executor processes. 
+And ofc it also requires CPU and memeory
+It creates an execuiton plan based on resources, job and amount of data
+
+It creates multiple tasks and then track the progress of those tasks.
+
+
+*Driver host machine*
+Machine hosting the driver process
+
+*Cluster manager*
+Allocates resources to spark applications coming into a cluster.
+It depends on the environment, as spark can have different environment 
+to run on and based on that there can be diferent cluster managers
+
+Eg. 
+- Spark standalone
+- Hadoop YARN
+- Kubernetes
+
+YARN solves one specific problem: How do we allocate the resources of an existing cluster among applications?
+
+Databricks solves a much broader problem: How do we provide a managed environment where engineers can build, execute, schedule, and monitor data-processing workloads without managing most of the underlying infrastructure?
+
+And here's the important connection: Databricks performs some of the resource-management functions that YARN performs, but Databricks is much more than a resource manager
+
+### KEY POINTS
+Driver plan job(s) and make sure that those are executed. If executor fails, it assigns a task to another one.
+Driver *almost* never touch a data
+
+Executor execute tasks and report the status. There can be more than 1 executor on worker node. In case of databricks, it's always 1:1
+
+There is as many slots on executor as CPU cores
+
+There can be as many tasks executed by executor in parallel as many slots. Task is the smallest unit of work
+
+Data gets splitted into partitions. 1 partition for 1 task
+
+Driver and the executors processes run on the JVM
+
+### RDDs, DataFrames and DataSets
+
+
+### Transformations and Actions
+
+1. Transformations
+Transformations can be understood as a business logic we
+want to apply to our data
+
+It takes one or more RDD/DataFrame/DataSet and transform it into new
+
+Transformations can be either narrow, either wide. Wide transformations requires shuffling data between partitions
+
+Transformations are Lazy
+
+2. Actions
+Demand for result
+
+Collect, count, save, take, show
+
+Actions are the operaations that kick off the computation(No
+further waiting)
+
+### Jobs, Stages and tasks
+
+Every time we supply application to the driver, driver will split our
+application into one or more jobs. Jobs can be run in parallel, but usually it will run one after the other
+
+Inside each job we have one or more stages. Stage 2 can only start when
+stage one finishes(generally)
+
+Inside each stage we have multiple tasks, we can run as many tasks in parallel as executors CPU cores
+
+Spark tries to compact all the transformations which doesnot require
+data shuffling into one stage. New stage will be created only when data shuffling is required.
+
+Thereofre data shuffle is the boundary between the stages
+
+Each Job is represented by DAG(Directed Acyclic Graph) 
+
+Spark can also decide sometimes to change the *plan* on the fly
+
+###### For Shuffling, we write data to the disk for exchanging it later to other executors.
+
+That can be too high in case of sorting
+It requires saving data to the disk, sending it over network and reading data from the disk
+
+Nevertheless, it's generally a necessary evil
+
+
+The default number of partitioning happening when data is to be shuffled is 200.
+
+### Optimization
+- Use parquet or delta, instead of CSV
+- Avoid expensive operations like sort
+- Minimize volume of data
+- Cache/ Persist dataframes
+- Repartition / Coalesce
+- Avoid UDFs(User defined functions)
+- Partiotion and/or index data
+- Bucketing
+- Optimize cluster
+
+*Spark is already doing a lot for us*
+1. Catalyst Optimizer handles logical and physical query plan optimizations
+
+Whenever we have a SQL query or code using dataset or dataframe,, the
+first thing which is generated its called *Unresolved logical plan*
+
+The first step for catalyst optimizer is to checkif the tables we are using in our query or code, column or functions are actually being registered in the catalog. If they are not registered in the catalog, 
+we will get an error. If it exists, *logical plan* will be generated
+
+Then an *Optimzed logical plan* will be generated
+
+Then possible execution plans are generated(including different stratergies to perform joins)
+
+Then cost is also calculated and a physical plan is selected
