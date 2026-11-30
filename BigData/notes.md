@@ -607,3 +607,32 @@ Then an *Optimzed logical plan* will be generated
 Then possible execution plans are generated(including different stratergies to perform joins)
 
 Then cost is also calculated and a physical plan is selected
+
+
+
+# Databricks
+Databricks isn't simply a database, although you can create tables and execute SQL queries inside it.
+
+Databrabricks can store and manage data, but the actual files usually live in your cloud storage. On AWS, that usually means S3. Databricks reads those files and writes results back. Unity Catalog tracks metadata and access rules. You can have Databricks manage tables, or point it to external locations. So, think: S3 stores the bytes, Spark processes them, and Databricks is the platform that ties it together.
+
+Pipelines are a core reason people adopt Databricks, especially in data engineering. But the bigger idea is a unified data and AI platform. Same data, one place, for pipelines plus SQL analytics and ML. So, keep "pipelines first" as your learner mental model, but know it's broader in practice.
+
+S3 gives you virtually unlimited storage. You can store terabytes or petabytes without managing the machines. Behind the scenes, AWS spreads your data across many storage devices and even multiple data centers within a region for durability. You don't have to do anything for that. Spark then reads chunks of the data from S3 and spreads the computation across its worker machines. So you don't manage storage machines for S3; you just decide how many Spark workers you want for processing.
+
+Airflow is a workflow orchestrator. It makes sure your pipeline steps run in the right order, at the right time, and it handles retries and monitoring. It's a DAG, a directed acyclic graph, of tasks. Spark does heavy data crunching, Airflow coordinates when those crunches happen.
+
+For example, suppose you have a daily data pipeline:
+1. Extract customer transactions from PostgreSQL.
+2. Store the data in Amazon S3.
+3. Use Spark to clean and transform the data.
+4. Save the processed results back to S3.
+5. Update an analytics dashboard.
+Airflow coordinates these steps, ensuring they run in the correct order.
+
+It also handles scheduling, retries when a step fails, and monitoring.
+
+Airflow represents a workflow as a DAG (Directed Acyclic Graph), which specifies the tasks and their dependencies.
+
+The important difference is:
+- Spark: Actually processes large datasets.
+- Airflow: Coordinates when and in what order processing tasks run.
