@@ -636,3 +636,8 @@ Airflow represents a workflow as a DAG (Directed Acyclic Graph), which specifies
 The important difference is:
 - Spark: Actually processes large datasets.
 - Airflow: Coordinates when and in what order processing tasks run.
+
+Airflow vs. Kubeflow
+- Airflow: A general-purpose workflow orchestrator, commonly used for data pipelines.
+- Kubeflow: An ML-focused platform with workflow orchestration, model training, and other ML capabilities.
+- MLflow: Primarily used for experiment tracking and model lifecycle management.
