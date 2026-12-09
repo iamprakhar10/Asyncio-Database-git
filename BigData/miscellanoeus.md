@@ -1,0 +1,1 @@
+1. Instructions are decoded and interpreted by control unit
