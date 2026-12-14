@@ -368,6 +368,68 @@ data pipelines, running the analysis, delivering all the projects
 
 
 
+# Arrow
+
+### Interoperability 
+It is the ability of different systems to exchange information and use it correctly without special translation or manual fixes. It's built on shared standards so that what one sends, the other can actually use. Think cooperation by design.
+
+### Serialization AND Deserialization
+Serialization means turning in-memory data into a transferable or storable format, usually bytes. Deserialization turns it back into usable objects
+
+The key point is that copying data and converting its representation are two different operations. Apache Arrow primarily helps us avoid expensive conversions, and sometimes it avoids copying too.
+
+##### Imagine Java has 1 GB of data that Python needs to process
+###### Without Arrow:
+1. Java has data in its own internal representation.
+2. Java serializes it into a transferable format, such as JSON.
+3. The 1 GB of data is transferred, potentially becoming larger after encoding.
+4. Python deserializes it, parsing the format and creating Python objects.
+Notice that Python isn't just receiving bytes. It's also doing computational work to reconstruct the data.
+
+###### With Arrow:
+1. Java arranges the data in Arrow's standardized columnar layout.
+2. The Arrow data is transferred to Python.
+3. Python understands that layout and can work directly with the received Arrow buffers, without reconstructing every value as a Python object.
+We might still copy 1 GB of data during transmission, but we avoid the expensive process of converting millions of individual values into another representation.
+
+Now consider something even better: shared memory.
+
+If Java and Python run on the same machine and both can access the same shared memory region, Python can potentially read the Arrow buffers without copying that 1 GB at all. This is zero-copy access.
+
+- Without shared memory: 
+Data may be copied, but unnecessary conversions can be avoided.
+
+- With shared memory: 
+Both copying and conversion can potentially be avoided
+
+All this is possible because the arrow format is a format which is identical in memory bytes, no matter what programing language or system we are operating on. So we can just share the raw memory buffers.
+
+#### note:
+So, this translation step can take a huge amount of time
+It can. Especially at scale. For small data, you barely notice. For millions or billions of values, parsing text and building objects burns a lot of CPU and memory. That's why in big data pipelines, conversion can dominate runtime. Arrow helps most after you've left raw text behind, by keeping data in a shared binary layout between systems
+
+
+The sooner the data is in the arrow format and the longer we 
+keep it in the arrow format, the more effective and efficent 
+our job will be
+
+
+The problem actually starts when we actually need to touch the data:
+to_pandas
+user-defined-functions
+dataframe operations
+
+When transfereing data from one process to other for these operations, the data transfer becomes bottle-neck for big data(which is very common while using spark).
+
+Before arrow, the way to do this was pickle. The really big bottleneck here was that we had to do this for every single row that was moving between the JVM executor and python worker itself.
+
+eg. -> Partition of 1 Million row -> 1Million serialization operations on the JVM side and 1 Million deserialized operations on the python side.
+
+So majority of CPU times go into this serialization-deserialization   
+
+###### The cache(CPU) hit rate when doing analysis reaches 100% when using columnar format 
+
+
 # Spark
 
 Process 1: Python
