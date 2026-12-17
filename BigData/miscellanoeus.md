@@ -24,3 +24,57 @@ GIL, Global Interpreter Lock, means only one thread runs Python bytecode at a ti
 People often mix them: threads for waiting, processes for crunching.
 
 Asynchronous programming: Multiple tasks share an event loop and voluntarily give up execution when they reach suitable await operations
+
+
+
+###### Garbage collection
+if we go back to older programiong languages, if we want memory for our
+program, we have to ask it and release it ourself. There are two primitives
+1. Malloc: which lets us some quantity of memory and Operatin system will(simplifying it) will then reserve a physical part of our RAM chip
+for our program to use and then 
+2. Free: says that "I'm done with the memory", however big it was you can have it back and we will free that physical part of our RAM chip
+
+
+C doesn't give us full control over the memory
+Not full control in the absolute sense. You can precisely manage what the OS gives you, but the OS owns physical memory and enforces limits. You get power over your slice, and with that comes responsibility.
+
+Think "one program can start one or many processes; each process can have many threads; cores run threads."
+
+Separate processes get separate memory by default. They can talk through pipes, queues, shared memory, but it's explicit, not automatic. In contrast, threads inside one process share that process memory by design.
+
+Cores run threads. One process can have many threads on many cores, or many processes can each have one thread. Cores don't imply process count.
+
+Picture one box labeled "Java process." Inside that box, several threads. The OS can put those threads on different cores at the same time. You don't need extra processes for that. One thread runs on at most one core at a time. Multiple threads can run on multiple cores. That's all inside the same process
+
+In Java, threads give you both concurrency and parallelism, if you have multiple cores. In traditional CPython, threads mainly give you concurrency, not CPU parallelism because of the GIL
+
+
+###### So if I have written program in Python there it is possible that it's running on multiple cores
+Yes, absolutely. A Python program can use multiple cores if it uses multiprocessing, or if it calls native code like PyTorch or NumPy that spins up threads across cores, or if it's running on a free-threaded Python build. Even though the GIL stops normal Python threads from running bytecode at the same time, native extensions can release the GIL and run in parallel. So with PyTorch on CPU, you might be using all your cores even though you wrote the code in Python
+
+###### How do NumPy, PyTorch and scikit-learn uh uh surpasses the boundaries of GIL
+
+They don't bypass it. They release it while running heavy work in compiled code.. Imagine you call a NumPy matrix multiply. Python hands it to fast C code, the GIL gets released, and that C code can use multiple threads on multiple cores. Same idea in PyTorch and scikit-learn. Python just orchestrates. The heavy lifting happens in native code that can run parallel.
+
+In Java, multithreading is usually the default for parallel work. Multiprocessing shows up when you specifically want isolation or separate control, not just more cores.
+
+CPU-bound parallelism, that's generally correct.
+- Java: Multithreading is usually preferred. Multiple threads within one JVM process can execute simultaneously on different CPU cores.
+- Python (traditional CPython): Multiprocessing is usually preferred because the GIL prevents multiple threads from executing Python bytecode simultaneously.
+
+
+
+PyPy is an alternative implementation of the Python programming language. It's not a different programming language.
+
+Remember, Python is a language specification, while CPython and PyPy are two different programs that execute Python code.
+
+Why was PyPy created?
+Traditional CPython primarily interprets Python bytecode. PyPy uses a Just-In-Time (JIT) compiler to identify frequently executed code and translate it into optimized native machine instructions
+
+
+###### What makes "python" interpreted language
+Python gets called "interpreted" mainly because of what happens after bytecode exists. That bytecode is fed into the Python Virtual Machine, and the PVM interprets it, meaning it reads bytecode instructions one by one and dispatches prewritten machine code inside CPython. Before that, compiling to bytecode is just a lightweight compilation step. By itself, it doesn't make it interpreted. And also, the language itself isn't interpreted or compiled, it's the implementation strategy. If CPython stopped at bytecode and never executed it, that wouldn't be interpretation yet. The "interpreted" label comes specifically from the PVM executing bytecode by inspecting and dispatching instructions at runtime rather than turning your whole program into optimized machine code ahead of time
+
+Java source compiles to bytecode too, then the JVM can interpret it at first. But when it notices hot code, it JIT-compiles that to native machine code and reuses it. That's why long-running Java code can get much faster than plain interpreted bytecode in CPython. Both start with bytecode, both can interpret, but Java standardly adds JIT as a big performance lever. So "interpreted" in both cases refers to that runtime bytecode execution step, not just the fact that bytecode exists
+
+Imagine we have this simple loop. Add 2 to a number, a million times. In Python, you write it, run it, and CPython first compiles that text into bytecode. Java does something similar: your text becomes JVM bytecode. So far, both have a compact list of instructions in memory. Now the difference. In CPython, a big while loop inside the interpreter keeps reading one bytecode, figuring out what it means, and calling prewritten C code to handle addition. It does not create new machine code for your loop. Each time through, it also works with Python integer objects. Meaning it may allocate a new integer, update references and so on. So inside RAM there are lots of little objects and pointers being shuffled around. In Java, the JVM may start by interpreting too, but quickly notices the loop is hot. It then JIT compiles that loop into machine code and stores that machine code in memory. From then on, the CPU just runs those native instructions directly, often keeping your int x in a CPU register. That's a tiny storage slot inside the CPU itself. So instead of "create new integer object, update pointers," it's more like "add 2 to this register, jump back." That saves an enormous amount of work each iteration. So "why is Java faster?" Not just "JIT magic," but because after warming up it removes the interpreter from the loop and uses primitive ints instead of heap objects. Python stays flexible and dynamic, which costs extra checks and object handling every time through the loop. That's the core reason a long tight loop is much faster in Java after warm-up.
