@@ -179,6 +179,7 @@ to using ordinary operation that it already has available. Finally, once that pr
 2. Replace the program of a running process
 
 
+##### Fork
 When a process calls fork, the OS begins constructing a new process with a new identity and a new PCB, but with an address space that initially presents the same as its parents
 
 Once a child is running, something strange happens.
@@ -202,11 +203,21 @@ calling fork....
 ...Again Returned from fork
 ...Again Returned from fork
 
+If both processes(from fork) resumes the same program from the same points and they see the same memory, how
+can they possibly go on to do different things?
 
+We need a way to differentiating the tow processes from within the program. Luckily fork can help us here
 
+Since fork is called once but returns twice, we just need to make sure that it returns something different between the two processes.
+- In parent process, fork returns the process ID of the enw child
+- In the child process, fork return zero
 
+##### exec
+It erases the process's existing address space and constructs a new one from the requested program, and then resets it's CPU context so that the execution resumes from that new program's entry point.
 
-
+*exec doesn't create a new process*
+The process keeps the same ID and the same parent, but continues with an *Entirely new program image*
+If exec succeeds, it will never return to the caller, the instructions that called exec are no longer reachable in the address space at all because they have been replace d by the instructions belonging to the new program
 
 ### Directories are tables
 # Git
