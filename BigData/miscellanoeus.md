@@ -80,5 +80,34 @@ Java source compiles to bytecode too, then the JVM can interpret it at first. Bu
 Imagine we have this simple loop. Add 2 to a number, a million times. In Python, you write it, run it, and CPython first compiles that text into bytecode. Java does something similar: your text becomes JVM bytecode. So far, both have a compact list of instructions in memory. Now the difference. In CPython, a big while loop inside the interpreter keeps reading one bytecode, figuring out what it means, and calling prewritten C code to handle addition. It does not create new machine code for your loop. Each time through, it also works with Python integer objects. Meaning it may allocate a new integer, update references and so on. So inside RAM there are lots of little objects and pointers being shuffled around. In Java, the JVM may start by interpreting too, but quickly notices the loop is hot. It then JIT compiles that loop into machine code and stores that machine code in memory. From then on, the CPU just runs those native instructions directly, often keeping your int x in a CPU register. That's a tiny storage slot inside the CPU itself. So instead of "create new integer object, update pointers," it's more like "add 2 to this register, jump back." That saves an enormous amount of work each iteration. So "why is Java faster?" Not just "JIT magic," but because after warming up it removes the interpreter from the loop and uses primitive ints instead of heap objects. Python stays flexible and dynamic, which costs extra checks and object handling every time through the loop. That's the core reason a long tight loop is much faster in Java after warm-up.
 
 # Why some projects use multiple programming languages
+There are projects where components written in different programming languages are meant to run together as a single process. How is this possible?
+
+First let's only consider programming languages that compile down to machine code
+GO, Rust, C, C++
+
+Generally each programming language has it's own dedicated compiler, runtimes and memory models
+
+what confuses us is that compilers are just tools that turn source code *directly* into executable files. It does that but it's just the final result of a much more complex multi-step flow which we don't see
+
+Pre-processor ---> Compiler ---> Assembler ---> Linker
+
+Pre-processed code is converted into assembly language 
+MYTH BUSTER: A compiler doesn't always convert source code into machine code.
+
+Many compilers convert source code into an intermediate representationlike assembly or even into another programming language
+
+Assembler can be thought as another compiler, but it takes human readable assembly code from previous phase and translates into machine code. The result is called an object file.
+
+This object file isn't runnable yet, GCC still needs to resolve the position within binary where functions(like printf) will be placed. So that library also needs to go through the same compilation steps
+
+Which brings us to final step
+Linking...
+At this stage, we may have multiple object files(main.o, stdio.o etc), some from our codes, other from the libraries we used. The linkers job is to combine these object files into a self containing executable. There are 2 ways to do this
+1. Easy methood
+Take the machine code of each required function from the library and copy it into final executable-->*static linking*. Everything will be self contained and ready to run whenever we want
+2. *Dynamic linking*
+Tihnk about how many programs on our systems use the print function from the standard library, if every one of those programs statically inculded it's own copy of the function, we'd end up withthousands of identical copies stored across our disk.
+
+Therefore libraries are precompiled into a special type of file(.so extension on linux) called a dynamic shared library. These files are similar to executable files. The key difference is that they don't contain an entry point to start execution
 
 # How real projects mix compiled and interpreted languages
