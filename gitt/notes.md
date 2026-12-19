@@ -118,49 +118,89 @@ Each row of output from "ps" represents one process.
 The "CMD" column of the output of "ps" command teslls us which program the process is running
 
 
+"PID" uniquely identifies a process(not program) as long as it exists
+
+Processes use virtual address to access the memory. Therefore two processes can use the same virtual address without referring to the same byte in RAM.
+Note: Memory map is used to amp virtual address to exact bytes in RAM
 
 
+*PROCESS IS RUNNING INSTANCE OF A PROGRAM THAT'S ENCAPSULATED BY A PCB(process control block), HAS A UNIQUE IDENTITY ON THE OPERATING SYSTEM AND IS GIVEN IT'S OWN INDEPENDENT VIEW OF MEMORY*
+
+### How does a system turns a program file into a process?
+The question phrasing is slightly misleading...
+
+On unix, the system doesn't look at a program file and spawn a process to run it. Rather, a process is first spawned by an existing process, then the new process looks at that program file and decides to run it of it's own accord
 
 
+>>> ps -eo pid,ppid,comm
+  PID  PPID COMM
+    1     0 /sbin/launchd
+  309     1 /usr/libexec/logd
+  311     1 /usr/libexec/UserEventAgent
+  313     1 /System/Library/Frameworks/CoreServices.framework/Versions/A/F
+  314     1 /System/Library/PrivateFrameworks/MediaRemote.framework/Suppor
+  317     1 /usr/sbin/systemstats
+  320     1 /usr/libexec/configd
+  3522  3306 /bin/zsh
+  2204 10136 login
+  2206  2204 -zsh
 
 
+This parent child relationship connects processes into a tree, and if we chase the parent of a process far enough, we will eventually reach the root of the tree
+
+traditionally, unix calls this root process "init", and it has the process id of 1, and parent process id of 0. ON macOS it's called "launchd"
+
+"init" wasn't created by any another user process, it was spawned by the kernel while the system was booting
+
+Then it went on to spawn more processes, such as terminal application, which in turn spawned more processes, like shell and so on and so on
+
+#### What needs to happen for an existing process to spawn another process.
+The OS needs quiet a bit of information to amke that happen. 
+It needs to know which program to run, 
+which arguments and environment to give it, 
+where it's working directory should be, 
+what identity, permissions and other resourcesit should begin with
 
 
+In UNIX's design, most new processes don't need every detail invented from scratch. They start inside an existing process tree, and very often much of
+their initial state should resemble the state of their parent. 
 
 
+A child proces generally inherits it's environment, it's working directory and it's permissions from the  
+parent process.
+
+So *UNIX starts by simply copying the parent process.*
+That copy is frree to change whichever details it needs
+to using ordinary operation that it already has available. Finally, once that process has been staged as desired, it can replace it's own program, the one that's currently running, with a different one.
 
 
+*In other words we have divided the job of launching a program into two composable steps.*
+1. Duplicate the current process - Fork
+2. Replace the program of a running process
 
 
+When a process calls fork, the OS begins constructing a new process with a new identity and a new PCB, but with an address space that initially presents the same as its parents
 
+Once a child is running, something strange happens.
+Since it's Program, memory and program counter were all copied from it's parent, it continues executing the same program from the same position as it's parent process
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+>>> glow fork.py
+              
+import os
+print("calling fork....")
+os.fork()   
+print("...Returned from fork")
+os.fork()   
+print("...Again Returned from fork")    
+  
+>>> python3 fork.py
+calling fork....
+...Returned from fork
+...Again Returned from fork
+...Returned from fork
+...Again Returned from fork
+...Again Returned from fork
+...Again Returned from fork
 
 
 
