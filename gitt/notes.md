@@ -50,44 +50,72 @@ modified
 link count
 data: pointers to the actual file's content on the disc
 
-These inodes are htemselves stored somewhere(we'll call taht inode store). The exact shape of the inode store is decided by the file system implementation.
+These inodes are themselves stored somewhere(we'll call taht inode store). The exact shape of the inode store is decided by the file system implementation.
 
 What's consistent is that whatever the structure is, it's indexable by number, and that index is inode number
 
 
-
+A file doesn't know what it is named, it can't.
 The name is not even the property of file to begin with. It's just a row in some directory that happens to reference it
 
 
+The file's name. it's metadata, and it's content are all separable
+
+THe kernel keeps the working directory for every process, right alongside things like process ID. A process's working directory is inherited from it's parent at birth, and changing it in the child does nothing whatsoever to the parent
+
+>>> which cd
+cd: shell built-in command
+
+>>> which ls
+/bin/ls
+
+
+"cd" can't effectively run as as a child process of a shell. But all programs spawned from the shell run as child processes
 
 
 
+# Process
+
+A program file can sit on disk indefinitely without ever running. It contains instructions, but really these instructions are only a decription of what could happen. At some point the OS take those instructions and turns them into activity, into something that can make progress, interact with the outside world, and eventually come to an end. 
+
+At ome point the OS turns those instructions into a process.
+
+A program file doesn't contain enough information to fully describe the running instance of that program. 
+
+And in general to fully describe a running program is to keep enough information such that we're able to pause it's execution, step away and do something else and then come back later and resume from exactly where we left off.(This requirement will become clear once we understand process scheduling)
+
+Preserving this execution state allows the operating system toshare each CPU core among many different processes and threads, which allows the computer to juggle far more work than what otherwise be possible 
+
+we have to preserve amny prgram's additional state
+Every other register's value
+Every in-memory variable
+every in-progress function call
+
+The OS solves this problem by introducing a structure called *process control block* or PCB
+
+When you launch a program, the OS usually creates one process for it. That process may have one or multiple threads, but that’s different from multiple processes. The program—or its runtime—can ask the OS to create more processes, and the OS schedules all of them. But it doesn’t automatically split your code into processes.
+
+the program counter is a CPU register holding the address used to fetch the next instruction for the thread currently running on that CPU. When the thread stops running, its value is saved with that thread’s state(in memory). Misconception: it is not one shared value of an entire process when that process has multiple threads; each thread has its own.
+
+For a process, The OS can keep many more threads waiting, with each thread’s program-counter value saved in memory. When a thread gets a turn, the OS restores that saved value into the physical register. So thread counts are limited by memory and OS limits, not by the number of program-counter registers.
 
 
 
+prakharsingh@Prakhars-MacBook-Pro-2 gitt % ps
+  PID TTY           TIME CMD
+10143 ttys000    0:00.17 -zsh
+ 3319 ttys001    0:00.27 /bin/zsh -il
+ 3347 ttys002    0:00.04 /bin/zsh -il
+ 3348 ttys003    0:00.05 /bin/zsh -il
+40488 ttys003    0:00.08 uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5001
+40489 ttys003    0:15.96 /Library/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Conte
+40540 ttys003    3:04.05 /Library/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Conte
 
+"ps" is command for process status(not program status)
+It returns the snapshot of the processes that OS currently knows about
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Each row of output from "ps" represents one process.
+The "CMD" column of the output of "ps" command teslls us which program the process is running
 
 
 
