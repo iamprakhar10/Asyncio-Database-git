@@ -108,6 +108,37 @@ Take the machine code of each required function from the library and copy it int
 2. *Dynamic linking*
 Tihnk about how many programs on our systems use the print function from the standard library, if every one of those programs statically inculded it's own copy of the function, we'd end up withthousands of identical copies stored across our disk.
 
-Therefore libraries are precompiled into a special type of file(.so extension on linux) called a dynamic shared library. These files are similar to executable files. The key difference is that they don't contain an entry point to start execution
+Therefore libraries are precompiled into a special type of file(.so extension on linux) called a dynamic shared library. These files are similar to executable files. The key difference is that they don't contain an entry point to start execution. As libraries typically don't have main function which is used to start the execution.
+
+
+Compilers like GCC are configured by default to hide these steps. They just show us the final result -> the executable
+*This is HUGE, because it means we can write part of our code in assembly, pass it to the compiler at different stages, and the linker will take care of mixing them together in an executable file*
+
+This method is used by many systems like Linux Kernel, ffmpeg, open SSL, etc They often contain c for logic but fall back to assembly when performance really matters
+
+What we casually call GCC(GNU Compiler Collection) as a C compiler isn't ust one compiler. It's a tool chain, a pipeline of tools that are executed in sequence. It aslo supports C++, Objective-C, Go, Fortran
+
+Unlike assemby, which is already embedded in the C Compilation pipeline, Fortran has it's own pipelin, compiler and sometime even it's own run time dependencies
+So combining different languages to an executable comes down to the linker. The different languages involved
+don't even need to come from the same compiler suite as GCC. Take Rust for example, it has totally different tool chain form C. What we care is when it comes time to produce the final binary, Rust too relies on a linker.
+
+
+### So if we want to call a Rust function from C, here's how we do it
+We implement the function in rust, we compile the rust code into a static or dynamic library. We declare and use the function in C code, then we compile the C code and link it with the Rust compiled library
+
+Note:
+Let's say we have two high level languages A and B. Just because both of them have a final linking phase doesn't automatically mean they can be correctly linked together into one executable(Conventions can be different, what if they use different registers? Valid machine code is noth the final solution)
+
+Both sides must aggree on how to talk to each other. These types of low level rules are defined by Applicatoion Binary INterface, it defines how different components of binary code interactwith each other through the hardware. So producing object files is not enough, atleast the part of one which interacts with other must conform to the other's ABI expectations
+
+Modern languages provide tools, keywords and compiler flags to amke this process easier
+
+Eg, C --> extern int is_prime(int n):
+Rust -->#[no_mangle]
+pub extern "C" fn is_prime(n: i32) -> i32
+
+Every language has it's own way of doing this.
+But at compile time, these all serve the same purpose.
+They tell the compiler: "This function will interact with code written in another language, please make sure the generated assembly follows the expected ABI"
 
 # How real projects mix compiled and interpreted languages
