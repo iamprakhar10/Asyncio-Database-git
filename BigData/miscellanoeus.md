@@ -142,3 +142,55 @@ But at compile time, these all serve the same purpose.
 They tell the compiler: "This function will interact with code written in another language, please make sure the generated assembly follows the expected ABI"
 
 # How real projects mix compiled and interpreted languages
+
+We create a process(python interpreter, not python script). Once the interpreter is running, it recieves our script's file name as an argument, opens the file
+
+Our python script doesn't become a separate process. Code written in interpreted languages is not meant to become it's own process. It becomes *data* that another process(interpreter) will read analyze and execute on our behalf
+
+a ".py" is to a python interpreter(python.exe) what a 
+".mp4" is to VLC(vlc.exe)
+
+these files are consumed by another program that know what to do with them
+
+THe machie code inside the interpreter executable instructs the CPU to read our script, break it down through several internal steps, and eventually transform it into data structures that represents our program. *Both compilers and interpreters performs this parsing step*, the difference is what they do afterwards.
+
+A compiler takes that structured representations and translates it in machine instructions that will be executed later
+Interpreting meaning: Analyzing the input code and deciding what actions to perform based on what we find in that code. If interpreter sees the "+" sign, it performs the addition. Writing an interpreter means writing a code that will run other code
+
+*The interpreter itself isn't magical, it's an executable sitting on disk, which means at some point it was compiled from source code. All the code of interpreter that parses the script, evaluates expressions, handles variables, classes, types, and every otherfeature of the language is written in another compiled language*
+
+The official python interpreter(CPython) is written in C. 
+
+*Therefore every interpreted language project is already a multi-language project, we may not notice the compiled part because it comes pre-compiled as an executable file*
+
+### In interpreted languages, how do we represent variables? how do we store and retrieve them
+there are countless approches, but one simple method is to define a type that represents the possible values a variable can hold. 
+
+A variable could be a number, a string, a boolean, and in a real interpreter, it could also represent arrays, objects, classes and more
+
+message = "Area is: "
+pi = 3.14159
+e = 2.71828
+area = pi*(radius ** 2)
+
+interpreter parses into a tree, during execution, the interpreter evaluates the expression, once it has the reult it creates a new instance of the type we defined.
+
+But now the interpreter has to remember this value for the future use. To do that *it creates a collection beforehand*, like a hashmap. Once a variable is created, it stores it's value in the map using it's name as the key.
+
+Structures and collections like these are used by interpreters to represent everything, not just varibles, but functions, objects and more. There's no reason we can't add more compiled code that acceses those same internal structures.
+
+Eg. we can add additional compiled code tht exposes these collections/structure . This means we can write performance critical routine in the compiled language, access values defined in the interpreted language, extract the value from teh structure, use it to compute the value, wrap the reult withn the structure interpreter uses to represent values and then insert it into interpreter's table.
+
+Once that is done, the interpreted language can see and use that variable exactly as if it had been produced by itself. This can be done not only with variables, but functions
+
+*We don't mix interpreted language with the compiled one. We mix the compiled language with thr interpreter, and that's how both worlds end up working together inside the same program*
+
+While calling the interpreted language from compiled code involves embedding the interpreter, doint the opposite, i.e. calling compiled code from interpreted language is not achieved by embedding a compiler.
+
+A compiler translates code, it doesn't run it. So embedding one makes no sense in this context
+
+Calling compiled code through an interpreted language is usually dine through a technique called *Foreign Function Interface*. It simply means we declare funtions in the compiled language and the interpreted language is able to call them as if they were native
+
+These things involve adding extra code to the interpreter to expose it's internals and allow it to interact with external compiled code. This creates a problem, if the interpreter comes pre-compiled, we can't modify it. We'd need the source code, patch in the extra functionality and recompile the whole thing...
+
+Fortunately, designers of modern interpreters know this. THe deliberately expose parts of the interpreter's internal machinerythrough a public API, allowing external code to integrate without modifyign the interpreter itself.
