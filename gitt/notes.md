@@ -242,8 +242,15 @@ We shouldn't call  UID(user id) as "my" ID. After all prakhar is not really the 
 Process is running instance of a program and the kernel keeps track of lots of information about each process, including which user it's running on behalf of
 
 
+RUNNING AS USER501 *ISN'T SAME AS* RAN BY USER501
 
+These are two different things. And it becomes clear why if we start tracing our shell processes's ancestory back through the process tree, doing this will eventually reach "init" process started by the kernel before we even logged in. Those processes can't have been started by us.
 
+Somewhere in that chain though, a process had to assume our user's identity. Sometimes we want a child process to use a different identity for permission checkswhile the parent retains the priginal one.
+
+UNIX keeps track of these using a *real UID*, which typicallt identifies the userwho launched the program, and an *effective UID* which identifies teh user that the process is running as.
+
+These two are very often the same but a process can infact retain it's "real UID"(rUID) while assuming a different eUID
 
 
 
