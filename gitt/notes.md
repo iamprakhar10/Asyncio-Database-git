@@ -293,13 +293,34 @@ FilE owner can change the permissions given to groups and others. Simply adding 
 Group identity and group permissions(tells us what users in that group are allowed to do) are different
 
 
+Read, write and execute are not the only things we can do with a file. What about creating, moving and deleting these files
+Disabling write permissions doesn't mean anything if a user can delete any file they wish.
+All of these operations fit inside the 9-bit model. It's just that these operations are actually controlled by the 9 permission bits of the file's parent directory
+
+In Unix-like systems, yes—a directory is a special kind of file. Its job is to store directory entries: names that point to the inodes of files and subdirectories inside it. But it’s a special type—you work with it through directory operations like listing, creating, or removing entries, rather than treating it like ordinary text or video data.
+
+Remember what a directory contains. 
+A directory is a table that mapsnames to files or more precisely, itmaps names to inodes
 
 
+A directory also has same 3 permission bits that we saw in regular file but we just need to interpret them in terms of what a directory does
+
+(r) read -> list
+(w) write -> create/destroy/move
+(x) execute -> search(allow us to look up a name(which we already know) ni directory and then continue following the path from there)
 
 
+Tis is why accessing a file requires more thhan permission on the file itself. The process also needs search permission on each directory that it traverses to reach it
 
+So even a readable file can't be accessed if the path to it is blocked
 
+Putting sudo before won't change the permissions of the file, it will change the identity of the process asking to read it
+UNIX has a special user account called root with user ID 0. Processes running as root have privelages that ordinary processes don't, including the ability to bypass the usual file permission checks.
+sudo ----> super user do
 
+It allows an authorized user to run a command as another user. And by default, that other user is root. Not everybody is allowed to do this, sudo checks a policy specifying who's allowed to run which commands as which user, and it will ask us to authenticate with our own password
+
+So the computer hasn't been persuaded to ignore an earlier decision. It's simply answering a different request from a process with a different identity
 
 
 ### Directories are tables
