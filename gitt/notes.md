@@ -246,11 +246,56 @@ RUNNING AS USER501 *ISN'T SAME AS* RAN BY USER501
 
 These are two different things. And it becomes clear why if we start tracing our shell processes's ancestory back through the process tree, doing this will eventually reach "init" process started by the kernel before we even logged in. Those processes can't have been started by us.
 
-Somewhere in that chain though, a process had to assume our user's identity. Sometimes we want a child process to use a different identity for permission checkswhile the parent retains the priginal one.
+Somewhere in that chain though, a process had to assume our user's identity. Sometimes we want a child process to use a different identity for permission checks while the parent retains the priginal one. Check is obviously done by kernel
 
 UNIX keeps track of these using a *real UID*, which typicallt identifies the userwho launched the program, and an *effective UID* which identifies teh user that the process is running as.
 
 These two are very often the same but a process can infact retain it's "real UID"(rUID) while assuming a different eUID
+
+>>> ps -o user -p$$ ====>(which user the shell process is running as)
+USER
+prakharsingh
+
+The fact that eUID are actually tied to processes means Alice and Bod can run the same program using the exact same command and get different reults
+
+It also means that a user doesn't necessarily represent a person, Some user accounts(eg. root) exist specifically for software to run under
+
+Kernel knows now which user identity a process is running as.
+
+But to keeps file private, we need something attached to each file to compare that user identity against. Here returns our previous topic===> *inode*
+
+What if multiple users want access of a file, one approach could be to add permission to every user and specify it in inode for each file.
+
+The smarter approach will be to form a *group*
+*groups* is a named collection of users accounts.
+
+
+drwxr-xr-x@  6 prakharsingh  staff      192 Dec 19 19:13 gitt
+
+Just because you are a member of a file owning group doesn't mean that we are able to read that file. In fact even if we are the owner of the file, there's no guarantee tht we'll be able to read it. The reason comes down to file's permission.
+
+ON UNIX each file has it's own permission associated wiht it taht tells us what various classes of users are allowed to do.
+*WTF???*, Didn't we attached groups so that we wouldn't have to attach permisssions to each file independently for every user????
+
+We are attaching a fixed sets of permission whose size doesn't depend on how many users need access. And that set turns out to be remakably small. 
+
+It's incredible considering how many types of info we store in files, documents, music, photos, videos, programs etc. We don't make permission format for each of these
+
+READ -- WRITE -- EXECUTE
+
+-rw-r--r-- ==> owner | owning group | other
+
+The kernel first checks whether the process is running as the owner, and if so, then it uses the owner permissions. Otherwise if one of the processes groups matches the files groups, it uses the groups permission, and if neither matches, it uses other.
+IT always selects just one triplet, so permissions don't add together
+
+FilE owner can change the permissions given to groups and others. Simply adding a group to a file doesn't give all the group access to that file 
+
+Group identity and group permissions(tells us what users in that group are allowed to do) are different
+
+
+
+
+
 
 
 
