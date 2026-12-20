@@ -219,6 +219,37 @@ It erases the process's existing address space and constructs a new one from the
 The process keeps the same ID and the same parent, but continues with an *Entirely new program image*
 If exec succeeds, it will never return to the caller, the instructions that called exec are no longer reachable in the address space at all because they have been replace d by the instructions belonging to the new program
 
+
+
+
+
+
+
+
+# How and Why does sudo work
+Let's assume we ask the computr to do somethng, it refuses but why putting sudo on front changes it's mind?
+
+Let's understang who the OS thinks we are, how it decides what we're allowed to do, and what sudo changes about that decision
+
+
+>>> whoami
+prakharsingh
+>>> id -u
+501
+
+We shouldn't call  UID(user id) as "my" ID. After all prakhar is not really the one reaching into the file system and retrieving hte bytes. A program is doing it on my behalf(more precisely, a process is doing it)
+
+Process is running instance of a program and the kernel keeps track of lots of information about each process, including which user it's running on behalf of
+
+
+
+
+
+
+
+
+
+
 ### Directories are tables
 # Git
 Git is Content adressable file system
