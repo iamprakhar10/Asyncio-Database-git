@@ -390,15 +390,51 @@ ryan
 
 ##### Why would we want any shell variable not to be exported
 
+Shell is a scripting language in it's own right. We are naming a variable like NAME...
+
+The answer comes down to how we conceptualize what exactly an environment really is
+
+We know it is a map, it stores text variables, and we knowtht it belongs to the shell process.
+
+It's not some type of shared global state, it truly belongs only to the child process where it was created.
+
+Should PPID be also inherited from the parent process?
+
+Understand Environment as a snapshot and environment variable as just text
+
+
+*which* command takes another command name as argument and returns the exact location where hte shell finds the corresponding program file. 
+
+>>> which printenv
+/usr/bin/printenv
+
+This just tells us where it finds that program, not how it knew where to look
+
+#### How does the shell take a name of program like "printenv" and turns it into a path, into an actual location on disk
+
+One way is to map every command name to paths, just like shell variables
+But the shell will have to store this for every single program name that we wanted to recognize
+
+Another approach could be that the shell searches the entire machine from top to bottom every time we run a command looking for a program with a matching name. But that would be very slow and it doesn't know what to do if two programs have same name, let alone if here is a file with same name which is not an executable
+
+We can fix this problem by picking one single directory, and declaring that all programs must live there. While this solution is closer tho the real implementations, it has some problems tht will cause real OS-level trouble
+
+THTE REAL SOLUTION:
+The shell keeps a short list of directories to search through, called the path, and it exposes that list as an environment variables, so we're able to modify it. Whenever shell process need to locate a program, it walks the directories on path one by one in order, and it tops at the first match
+
+>>> echo $PATH
+/Users/prakharsingh/Desktop/Asyncio_database_Git/.venv/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Library/PostgreSQL/17/bin:/Library/Frameworks/Python.framework/Versions/3.14/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Library/PostgreSQL/17/bin:/Library/Frameworks/Python.framework/Versions/3.14/bin:/Users/prakharsingh/.docker/bin:/Users/prakharsingh/.vscode/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts:/Users/prakharsingh/Library/Application Support/Code/User/globalStorage/github.copilot-chat/debugCommand:/Applications/Visual Studio Code.app/Contents/Resources/app/bin/copilot-shim:/Users/prakharsingh/.docker/bin
+
+It's a single colon-separated string, rather than an array or list. Because all environment variables are only just text
+
+https://www.youtube.com/watch?v=hV3_XZXeDQo&t=311s
+
+
+So if we are ever ruunning into command not found errors, or we expect one program to run, but another program runs, the PATH is usually a good first place to check
 
 
 
 
-
-
-
-
-
-### Directories are tables
+Directories are tables
 # Git
 Git is Content adressable file system
