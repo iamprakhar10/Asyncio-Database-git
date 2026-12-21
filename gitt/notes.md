@@ -355,7 +355,7 @@ an environment variable is a named string value in a process’s environment: a 
 Internally maintains a map from variable names to values called the environment. And the name SHELL is one of the entries in this map
 
 
- printenv
+>>> printenv
 COMMAND_MODE=unix2003
 HOME=/Users/prakharsingh
 LOGNAME=prakharsingh
@@ -364,6 +364,32 @@ SHELL=/bin/zsh
 SSH_AUTH_SOCK=/private/tmp/com.apple.launchd.0k8km6WiYx/Listeners
 TMPDIR=/var/folders/l2/cnwkl1f51dq2wwpmmcc84_h80000gn/T/
 USER=prakharsingh
+
+Most of these environment variables are set by the OS or our shell configuration
+
+--->  $ sign is just an expansion operation which tells the shell to replace a variable's name wiht it's value(even without echo)
+
+>>> NAME=ryan 
+>>> % echo $NAME
+ryan
+>>> % printenv NAME
+
+Why it didn't print our name? What's the differeence between the shell and the name that causes printenv shell to print the value associated with the shell variable, but the printenv name seems to print nothing
+
+"printenv" don't print the entire environment. It only prints a subset of the whole environment map. *It's not really printenv's fault*
+As the shell process maintains the internal map of variables, it also marks each entry as expoerted or not exported. The difference is that exported variables are exported to child processes.
+
+When we typed *printenv* the shell process spawned a new child process *printenv* to run that program. Exported variables are the ones that get passed from the shell process down to the chiold process
+
+
+People casually can call exported variable as Environment variable and an non-exported variable as shell variable. We can promote a shell variable to exported/environment variable using *export* keyword
+
+>>> export NAME
+>>> printenv NAME
+ryan
+
+##### Why would we want any shell variable not to be exported
+
 
 
 
