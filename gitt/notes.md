@@ -433,6 +433,37 @@ https://www.youtube.com/watch?v=hV3_XZXeDQo&t=311s
 So if we are ever ruunning into command not found errors, or we expect one program to run, but another program runs, the PATH is usually a good first place to check
 
 
+# Why applications are OS specific?
+
+We can use linux and windows on same machine, but that doesn't mean we can run windows programs on Linux even though both use the same CPU.
+
+But why????
+
+Applications are not only architecture specific, but they are also OS specific
+Fundamentally, applications compiled on one OS can't be executed on another
+
+Question: Why are applications Operating system specific?
+Computer science Graduate: System calls
+
+CPU operatees in 2 modes
+1. User mode
+2. Kernel Mode(Privilaed mode)
+
+In kernel mode CPU can execute any instruction in it's instruction set granting it full control over the system. This includes the ability to manipulate IO devices and Hardware components like CPU timers or Memory management units
+
+In user mode, CPU is restricted to a limited subset of instructions(move data, copy data, Arithmetic Operations, Floating point OPerations, Bitwise operations, Eval conditions, loops)
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 Directories are tables
