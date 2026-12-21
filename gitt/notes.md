@@ -323,6 +323,56 @@ It allows an authorized user to run a command as another user. And by default, t
 So the computer hasn't been persuaded to ignore an earlier decision. It's simply answering a different request from a process with a different identity
 
 
+
+
+
+# How the shell works
+The word terminal is a historical accident, it refers to the physical hardware terminals that people used to connect to mainframe computers
+
+Modern terminals are just applications that emulate the behaviour of those ancient devices. 
+
+A trminal emulator handles the visuals such as fonts, colors, and scrolling. *But it doesn't actually interpret any of our commands*. THat job belongs to a separate program running inside the terminal called shell.
+
+The name *shell* comes from a role as sort of protective outermost layer of OPerating system. It sits on top of kernel, which is the core that actually manages our hardware, our running processes, and our files.
+
+The shell accepts our text ax input and translates it into clean requests that the kernel can understand. And in this way, kernel never has to accept raw human text as input, only the shell does.
+
+
+Shell is a program(executable file) that is somewhere on disk containg instruction that define how the shell behaves. Like any other program, shell also runs as a process. It has it's own process ID, it's memory and ability to spawn child processes
+
+>>> echo $SHELL
+/bin/zsh --> The shell program lives here
+
+echo just prints it's arguments back to the screen
+
+#### How did $SHELL became /bin/zsh
+To understand that let's talk about environment variables
+
+An environment variabe is a *text* variable(not a number, array or anyhting else) which a process saves it in it's memory
+
+an environment variable is a named string value in a process’s environment: a collection of key-value pairs provided when the process starts, usually inherited from its parent. Processes read them as configuration, like a search path or locale. A child gets its own inherited environment, so later changes don’t propagate back
+
+Internally maintains a map from variable names to values called the environment. And the name SHELL is one of the entries in this map
+
+
+ printenv
+COMMAND_MODE=unix2003
+HOME=/Users/prakharsingh
+LOGNAME=prakharsingh
+MallocNanoZone=0
+SHELL=/bin/zsh
+SSH_AUTH_SOCK=/private/tmp/com.apple.launchd.0k8km6WiYx/Listeners
+TMPDIR=/var/folders/l2/cnwkl1f51dq2wwpmmcc84_h80000gn/T/
+USER=prakharsingh
+
+
+
+
+
+
+
+
+
 ### Directories are tables
 # Git
 Git is Content adressable file system
