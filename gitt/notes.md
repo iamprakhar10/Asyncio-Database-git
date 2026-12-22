@@ -537,14 +537,18 @@ When CPU becomes available, another component called the dispatchersteps in and 
 
 
 # CPU Scheduling explained
+Program is simply a file containing instructions and data. A process is one particular execution of a program's instructions together with the state and resources that belong to it. Fundamentally this distinction matters because the same program can be executing more than once.
+
+Each execution will have it's own identity, it's own place in the instructions, and it's own values to work with.
+
+THe kernel tracks such information in a structure called Process control block(PCB) 
 
 
+the kernel configures a hardware timer that generatesan interrupt when it expires. And in response, the CPU transfers control back to thekernel. THe kernel scheduler can then allow the same process to continue, or decide that another process should have a turn. 
 
+Taking the CPU away froma process that would otherwise continue so that another one can run is called preemption
 
-
-
-
-
+The preempted process moves to the ready state, and the kernel will swap in the selected process, and ensure that a future timer interrupt will let it regain control from that new process. 
 
 
 
