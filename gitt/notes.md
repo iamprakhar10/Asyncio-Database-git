@@ -508,6 +508,9 @@ Programs doesn't need to be literally split and mixed, instead they're loaded no
 
 ### When is the OS itself getting executed?
 The OS is also a software, it needs CPU to do it's job
+when a program starts running it's labelled as a process, the OS employs a specific datatype to store the details of each running process. These processes are lined up in a queue which is overseen by a special part of the OS known as the scheduler.
+
+When CPU becomes available, another component called the dispatchersteps in and reads the topmost element from the queue, reads the processinformation and configures the address register so that the CPU can accesss that process in memory(way more complicated)
 
 
 
@@ -517,6 +520,38 @@ The OS is also a software, it needs CPU to do it's job
 
 
 
-Directories are tables
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# CPU Scheduling explained
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Git
 Git is Content adressable file system
