@@ -485,12 +485,24 @@ It's the interpreter's and not our responsibility to decide where and how much s
 
 Using 8 bytes to store ages is too much waste, especially if storing a lot of them in a collection like array
 
+# Concurrency and parallelism
 
+Concurrency is about dealing with lots of things at once, but parallelism is about doing lots of things at once
 
+At begining computers were made for one user and one program at a time. The CPU sat idle for most of the times as significant amount of setup time was required to load a program. While tapes were being mounted or the programmer was typing commands, the CPU sat idle. 
 
+But even though it was doing nothing, other programmers still couldn't use it because computer was designed to be use by one user at a time and one program.
 
+Computers were expensive and owners wanted for their computer to be used as much as possible to get as much asa they could from their money. This is where early *Operating Systems* were born.
 
+Researchers eventually concieve the notionos enabling multiple users to connect to a singlecomputer simultaneously, but with the OS arbitrating access to the hardware. Under this approach, each user accessed the computer through some type of I/O device such as teletype writer or dumb terminal.
 
+This setup enabled computer to execute one user's program while thers were eitherloading theirs or awaiting user inputs.
+
+But what if multiple users were ready to run their program simultaneously?
+One approach could be to execute them one after the other sequentially. However even though the CPU will always be utilized here, users would have to wait for a long time to start seeing results from their programs
+
+When PCs were introduced for home market, INSTEAD of using concurrency to allow multiple users to use same computer at the same time, it was used to allow a single user running multiple programs at the same time
 
 
 
