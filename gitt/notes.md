@@ -504,8 +504,10 @@ One approach could be to execute them one after the other sequentially. However 
 
 When PCs were introduced for home market, INSTEAD of using concurrency to allow multiple users to use same computer at the same time, it was used to allow a single user running multiple programs at the same time
 
+Programs doesn't need to be literally split and mixed, instead they're loaded normally and the OS makes the CPU switch between them by changing the address register value.
 
-
+### When is the OS itself getting executed?
+The OS is also a software, it needs CPU to do it's job
 
 
 
