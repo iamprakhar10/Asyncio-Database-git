@@ -447,11 +447,48 @@ Computer science Graduate: System calls
 
 CPU operatees in 2 modes
 1. User mode
-2. Kernel Mode(Privilaed mode)
+2. Kernel Mode(Privilaged mode)
 
 In kernel mode CPU can execute any instruction in it's instruction set granting it full control over the system. This includes the ability to manipulate IO devices and Hardware components like CPU timers or Memory management units
 
-In user mode, CPU is restricted to a limited subset of instructions(move data, copy data, Arithmetic Operations, Floating point OPerations, Bitwise operations, Eval conditions, loops)
+In user mode, CPU is restricted to a limited subset of instructions(move data, copy data, Arithmetic Operations, Floating point OPerations, Bitwise operations, Eval conditions, loops). In this mode CPU can't execute preivelaged instructions required to directly control hardwares.
+
+User programs run in user mode, while Operating system operates in kernel mode. The OS makes sure that no user program can ever gain unauthorized access to kernel mode. This separation is crucial for security, but it introduces a problem, even for a simple program for sending a message, user programs need a way to access Hardware
+
+Solution: User program can't manipula Hardware, it can request the OS to do it in it's place. *System calls* provide an interface to services offered by the OS
+
+System calls are usually available as functions written in C or C++. THey can be braodly categorized in 6 major groups
+
+1. Process control: CreateProcess/fork, ExitProcess/exit, WaitForSingleObject/wait
+2. Flie Management: CreateFile/open, ReadFile/read, WriteFile/write
+3. Device management: SetConsoleMode/ioctl, ReadConsole/read
+4. Information maintainance
+5. Communications
+6. Protection
+
+Each OS provides it's own set of system calls and this is where compatibilty issues begin to arise. In practice most program relies on system calls. And too much system calls are made.
+
+So if other OS haven't implemented them in same way, tehn the program simply won't work. Their functionality can vary significantly.
+
+
+The same Python code can run faster on one architecture than another. CPU design, clock speed, caches, and the interpreter build all matter. Native libraries matter too—for example, one may use that CPU’s vector instructions especially well. So portability doesn’t imply identical performance
+
+
+
+
+
+
+# Size of variables matters
+in scipting languages like python or Typescipt, we don't need to specify the size of the variable.
+
+It's the interpreter's and not our responsibility to decide where and how much space in memory the variables require. Potentially, and almost always we'll end up using a lot more memory than necessary. 
+
+Using 8 bytes to store ages is too much waste, especially if storing a lot of them in a collection like array
+
+
+
+
+
 
 
 
