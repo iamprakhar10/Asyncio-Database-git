@@ -550,6 +550,25 @@ Taking the CPU away froma process that would otherwise continue so that another 
 
 The preempted process moves to the ready state, and the kernel will swap in the selected process, and ensure that a future timer interrupt will let it regain control from that new process. 
 
+## How a Single Bit Inside Your Processor Shields Your Operating System's Integrity
+
+User programs can't a
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
