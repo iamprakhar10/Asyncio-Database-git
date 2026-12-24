@@ -18,3 +18,7 @@ RAM always takes a small amount of power just to keep it up. That power budget a
 The more hotter it gets, the bigger our fan needs to be
 
 Most of the chip real state is spent on transistors to make up cache memory
+
+# CPU kernel mode
+
+We are terrible programmers, we need every single help of protection that we can get

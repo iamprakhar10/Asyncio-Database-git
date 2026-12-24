@@ -512,12 +512,25 @@ when a program starts running it's labelled as a process, the OS employs a speci
 
 When CPU becomes available, another component called the dispatchersteps in and reads the topmost element from the queue, reads the processinformation and configures the address register so that the CPU can accesss that process in memory(way more complicated)
 
+When we write code, we don't write instructions to give the CPU back to the Operating system, or do we?
+
+In practice user programs depend on OS to perform essential tasks. When we use functions to open a file, or requesting memory, we are interacting with the OS.
+
+These interactions occur through interruptions at the hardware level. Interruptions acts as signals to the CPU, when these interruptions happen, the CPU pauses its current task, saves it's state by taking a snapshot in memory and immediately jumps to a predefined location in memory where hte interrupt service routine associated with that specific interruption resides, this routine is somewhere in the memory region allocated to the OS.
+
+Programs use interruption extensively, especially for I/O operations. Now OS can not only handle the  given task, but also other tasks including scheduling processes
+
+A system call and a hardware interrupt are related because both can transfer control into the kernel through a protected entry. But a system call is an intentional request by a program, usually via a special instruction. An interrupt is usually an asynchronous hardware event, like a device.
 
 
+### What about infinite loop with no interruptions
+The OS may never gain control if we only allow it to take control on interrupts. THis poses a security risk by malicios programs
 
+There is no software fix for this issue, so harware intervention is necessary. To prevent any user program from completely taking over the CPU a Hardware timer is deployed. It's function is straightforward, a time limit is set and it begins counting down, once the timer expires, it triggers an interruption.
 
+The timer is typically implemented in the CPU itself, so before allocating the CPU to any other process, the OS dispatcher uses a privelaged instruction to set and start the timer
 
-
+If processes take too long to interrupt, the timer ensures that the OS WILL EVENTUALLY REGAIN CONTROL.
 
 
 
