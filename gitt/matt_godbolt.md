@@ -8,3 +8,13 @@ Modern high-performance CPUs generally achieve around 95–99% branch prediction
 - Regular conditional statements: often 95–99%.
 - Complex, irregular branches: potentially much lower.
 - Completely random binary branch outcomes: approximately 50%
+
+
+# CPU Memory and caches
+No electricity can't create a 1(electricity).
+
+RAM always takes a small amount of power just to keep it up. That power budget adds up when there are billions and billions of these units. So it's not tenable for large amounts memory. We can't afford that amount of poer and thermal dissipation.
+
+The more hotter it gets, the bigger our fan needs to be
+
+Most of the chip real state is spent on transistors to make up cache memory
