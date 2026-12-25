@@ -590,6 +590,78 @@ We don’t call the kernel a process. It runs in privileged mode, often while ha
 
 
 
+# IPC(Inter Process Communication)
+Cooperating processes reqires a mechanism for Inter-Process Communication that enables them to exchange data, sending and receiving information between each other.
+
+There are two fundamental models to do this communication
+1. Shared memory
+2. Message passing
+
+## Shared memory
+Shared memory allows processes to share a memory space. Through privelaged instructions, the OS enforces isolation preventing processes from accessing each other's memory. If a process tries to read/access other process's memory, it will cause an interrupt and OS terminate that process enforcing the isolation
+
+To overcome this, the OS requires the two processes to agree to remove this restriction. Typically a shared memory region is created using system calls and resides in the address space of the process that created it.
+
+Any process wishing to communicate through this region must attach it to it's own address space also through system calls. Once the OS creates this share memory region, it no longer manages what processes do wiht it
+
+The processes are also responsible for ensuring that they don't write to the same location at the same time, otherwise they could encounter race conditions
+
+While using chrome, multiple processes are created even if we are only using a single tab. Any chromium base browser is a prfect example of a modular system which relies on inter-process communications. Dynamic web pages often contain JavaScript which can sometimes come with bugs that could potentially crash the browser.
+
+To address this problem, chromium uses a shared memory approach, *dividing tasks into 3 types of processes*
+1. Browser
+Browser process manages the user interface and I/O operations and is only created once when chrome starts
+
+2. Renderer
+Rendereer processes handle webpage contents such as HTML, Javascript and images, with a new renderer process for eachopen tab
+
+3. Plug-ins
+Plug-in processes manages specific plugins like flash, QuickTime and PDF readers
+
+This isolation ensures that if one tab crashes, only it's renderer process fails, leavingother tabs unaffected
+
+Other applications that use share memory are simulaiton software game engines, Database Managementsystems and Deep learning frameworks
+
+
+## Message passing
+Memory sharing puts extra burden on programmers.
+
+An alternative mechanism is for Operating system to provide a mechanism that allows processes to communicate and synchronizetheir actions without sharing the same memory address space. 
+
+Address spaces can remain isolated and instead of writing to memory, processes can communicate by sending messages. 
+
+Popular message sendng mechanisms include pipes sockets and Remote procedure calls. The general concept is as follows. A message passing facility provides a set of basic operations.
+
+Eg. suppose we have two processes A and B, if process A wants to send messages to process B, it must invoke a system call to request that the OS establish a link with process B. This link serves as a *logical pathway* through which messages are sent.
+
+It's logical pathway... *What really happens is the OS's kernel creates a Queue in it's own address space*, and this queue will serve as a mailbox where process A can send messages and process B can recieve them. Foe a full duplex communication, a mailboxcan be implemented with two queues, allowing both processes to send messages to each other simultaneously wihtout conflict.
+
+Since the mailbox resides in the OS address space, user process shouldn't be able to access it. And it's true... processes can't directly read or write to mailboxes, thus the OS provides system calls for *atleast two operations* send() and recieve()
+
+Earlier Mach Operating system treated processes as tasks and had a very specific name for the mailboxes... *ports*
+Messages are sent to ports, not directly to processes.
+Two processes can have more than one communication link, and not all communication links are associated with exactly two processes. A process may keep an open port to recieve messages from any other process. This type of port is called a listening port. And it's purpose is to handle special messages called connecetion requests to establish new private communication links between processes
+
+Since it doesn't require for processes to share the address space, processes don't even need to be on the same machine to communicate
+
+This requires a more complex underlying implementation such as networking capabilities to establish a connection between computers, this involves driver level programming for components like network interface cards
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
