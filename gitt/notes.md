@@ -297,7 +297,7 @@ Read, write and execute are not the only things we can do with a file. What abou
 Disabling write permissions doesn't mean anything if a user can delete any file they wish.
 All of these operations fit inside the 9-bit model. It's just that these operations are actually controlled by the 9 permission bits of the file's parent directory
 
-In Unix-like systems, yes—a directory is a special kind of file. Its job is to store directory entries: names that point to the inodes of files and subdirectories inside it. But it’s a special type—you work with it through directory operations like listing, creating, or removing entries, rather than treating it like ordinary text or video data.
+In Unix-like systems, a directory is a special kind of file. Its job is to store directory entries: names that point to the inodes of files and subdirectories inside it. But it’s a special type—you work with it through directory operations like listing, creating, or removing entries, rather than treating it like ordinary text or video data.
 
 Remember what a directory contains. 
 A directory is a table that mapsnames to files or more precisely, itmaps names to inodes
@@ -348,7 +348,7 @@ echo just prints it's arguments back to the screen
 #### How did $SHELL became /bin/zsh
 To understand that let's talk about environment variables
 
-An environment variabe is a *text* variable(not a number, array or anyhting else) which a process saves it in it's memory
+An environment variabe is a *text* variable(not a number, array or anyhting else) which a process saves it in it's *memory address*, not the PCB
 
 an environment variable is a named string value in a process’s environment: a collection of key-value pairs provided when the process starts, usually inherited from its parent. Processes read them as configuration, like a search path or locale. A child gets its own inherited environment, so later changes don’t propagate back
 
@@ -420,7 +420,7 @@ Another approach could be that the shell searches the entire machine from top to
 We can fix this problem by picking one single directory, and declaring that all programs must live there. While this solution is closer tho the real implementations, it has some problems tht will cause real OS-level trouble
 
 THTE REAL SOLUTION:
-The shell keeps a short list of directories to search through, called the path, and it exposes that list as an environment variables, so we're able to modify it. Whenever shell process need to locate a program, it walks the directories on path one by one in order, and it tops at the first match
+The shell keeps a short list of directories to search through, called the PATH, and it exposes that list as an environment variables, so we're able to modify it. Whenever shell process need to locate a program, it walks the directories on path one by one in order, and it tops at the first match
 
 >>> echo $PATH
 /Users/prakharsingh/Desktop/Asyncio_database_Git/.venv/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Library/PostgreSQL/17/bin:/Library/Frameworks/Python.framework/Versions/3.14/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Library/PostgreSQL/17/bin:/Library/Frameworks/Python.framework/Versions/3.14/bin:/Users/prakharsingh/.docker/bin:/Users/prakharsingh/.vscode/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts:/Users/prakharsingh/Library/Application Support/Code/User/globalStorage/github.copilot-chat/debugCommand:/Applications/Visual Studio Code.app/Contents/Resources/app/bin/copilot-shim:/Users/prakharsingh/.docker/bin
@@ -535,6 +535,11 @@ If processes take too long to interrupt, the timer ensures that the OS WILL EVEN
 
 
 
+A user program and the kernel are both instructions in memory, but hardware privilege separates them. The kernel lives in protected RAM regions
+
+
+User process can request the system calls the kernel exposes, not arbitrary kernel instructions. The CPU enters a fixed kernel entry point; the kernel reads the system-call number and arguments, checks permissions and validity, then accepts or rejects it.
+
 
 
 
@@ -567,16 +572,19 @@ The preempted process moves to the ready state, and the kernel will swap in the 
 
 User programs can't a
 
+The one-bit register—called the mode bit—controls whether the CPU is running in privileged/kernel mode or restricted mode to enforce access to privileged instructions . When set to 1, the processor runs in privileged mode and can execute any instruction, whereas 0 puts it in restricted mode and blocks privileged instructions
+
+How and who can flip the value of the mode bit. Switching mechanisms are implemented through interrupts
 
 
+The OS can read or write anywhere in the physical memory, including the address space of user programs
+
+Because memory layouts vary and jumping into user space on an interrupt would be dangerous, privileged instructions let the operating system set the exact jump address for interrupt handlers
+
+The OS also uses privileged instructions to configure the memory management unit (MMU) so user processes cannot overwrite interrupt handler locations and hijack the systems
 
 
-
-
-
-
-
-
+We don’t call the kernel a process. It runs in privileged mode, often while handling work for a process that made a system call. Its separate services, though, like background daemons, are often ordinary processes. The CPU executes kernel instructions in privileged mode. Those instructions manage processes, memory, devices, and files— and handle events like system calls and interrupts. So it’s running code, but not usually packaged as its own process.
 
 
 
