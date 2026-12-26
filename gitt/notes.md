@@ -646,23 +646,44 @@ Since it doesn't require for processes to share the address space, processes don
 
 This requires a more complex underlying implementation such as networking capabilities to establish a connection between computers, this involves driver level programming for components like network interface cards
 
+For two computers talking, the server usually listens on a known port, while the client gets a temporary local port. They don’t need matching port numbers. The client’s first packet carries its source IP and source port, so the server knows where to reply. With TCP, that information is used as the connection is established.
 
 
 
 
 
 
+# Why are threads needed on a single core processor?
+
+A process is defined as program in execution. But it does not mean that the process is always using the CPU even if the CPU is allocated to that process
+
+Eg. A process might be waiting for an IO resource, in that senario, allocating the CPU to that process would be inefficient because it can't execute instructions until the requested IO reource is ready. So it makes sense to allocate the CPU to a different process, one that is ready to execute instructions 
+
+# The algorithm that makes our computer feel smoother
+General purpose Operating systems prioritize response time, ensuring that interactive applications stay smooth even under heavy load
+
+CPU Sheduling is a technique which is used by OS to determine which task or process gets to use the CPU at a given time, based on a specific criteria
+
+
+Scheduling criteria
+1. CPU utilization
+Measures the percentage of time the CPU is actively execuing processes as opposed to being idle
+2. Throughput
+3. Turnaround time
+4. Waiting time
+5. Response time
+
+### FIFO 
+OS maintains a FIFO queue which stores the PCB of process. When a process is created it's PCB is pushed obto the tail of the queue. When the CPU is free, it is allocated to the PCB at the head of the queue. But we don't wait until a process is finishe to start the next
 
 
 
+Instead of allocating the CPU to a process until it terminates. the scheduler should allocate it only until the process's current CPU burst ends. Achieving this behavioour makes the implementation of our scheduler a little more complex, because now we need to consider that processes can be in different states. Every process begins in new state
 
 
 
-
-
-
-
-
+# Bit shifting
+ bit-shift operations can alter text as a basic example of encryption . Applying a left round shift to the bits of the lowercase letter i changes its ASCII representation to character 180 (an acute accent symbol), turning readable text into scrambled characters that can be reversed to recover the original message (8:34–9:11). He cautions against using such a simple shift scheme in real projects, noting it only illustrates how bit shifts appear in cryptography and encryption libraries
 
 
 
