@@ -765,6 +765,7 @@ So it wasn't that Python's developers didn't know how to implement parallelism. 
 
 Loading from disk is mostly an I/O wait. The storage device transfers data into RAM, while the CPU can run other work. The CPU still does some work to start and finish the read. And if it’s a JPEG or PNG, the CPU often decodes it too. But with a normal blocking read, your particular thread waits, even though the CPU can work on something else during that time.
 
+# How CPU interacts with so many devices
 
 
 
