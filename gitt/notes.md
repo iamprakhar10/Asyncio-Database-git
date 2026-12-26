@@ -687,6 +687,90 @@ Instead of allocating the CPU to a process until it terminates. the scheduler sh
 
 
 
+# Why pyhton is removing GIL
+It all comes down to the risk of concurreny. 
+
+If two threads running concurrently share mutable data, there's a chance they might try to read from and write to that data at the same time. THis is called Race condition. The solution to it is complicated. But at high level it comes down to a special kind of variable known as a *mutex lock*
+
+The shared variable is placed inside a box protected y a lock. If a thread wants to access the variable, it must first acquire hte key and entr inside that protected box before start interacting with the variable. Since there is only one key, only one can hold the lock at a time. Any other thread won't be able to modify the variable because it doesn't have the key. It must wait until the lock is released, which only happens once the current thread is done modifying the variable. Also without the key, a thread won't be able to read the variable. It has to wait till the current thread releases the lock.
+
+CPUs can't understand python code directly. We run python interpreter(written in c) that interprets python code. Every line of python code corresponds to a series of C routines that eventually run on the hardware.
+
+The official python interpreter takes the most straight forward approach, for every python thread that is spawned,  the interpreter creates a corresponding OS thread in it's C code. It sounds simple but it comes with some serious caveats. If the interpreter itself runs concurrently, it's internal machinery should be shared between threads. Race conditions don't affect the python script directly, they affect the C code tht interprets that script. And if the interpreter misbehaves, the scripts it's running wil almost certainly misbehave as well
+
+Say the interpreter uses a data structure like a hashmap to store the values of the declared variables. When runnning a script, every time a variable is created, it's represented internally as a custom structure inside the interpreter, and that structure is inserted into the hash map.
+
+Later, when that variable is needed, the interpreter looks it up in the hashmap to retrieve its value. 
+
+Imagine when two pyhton scripts run concurrently and that hash map isn't protected in any way. If both pyhton thead creates a variable at the same time, from the pov of each interpreter thread next available slot where to puth that value in hash map appears to be the same one. 
+
+As a. result the C code can end up inserting both variables into the same location. Two variables were created by the python scripts, but only one of them was actually recorded by the interpreter. If the overwritten variable is accessed later, the interpreter will try to find it in hashmap, fail to do so, and raise an error(Variable not declared), even though the variable ws correctly declared earlier in the script.
+
+If the hashmap was protected by mutex, the situation would be very different. Only one thread would be allowed to access the hashmap at a time.
+
+ONe thread will acquire the lock, determine the next available slot, insert/read it's value, and release the lock. THen the other thread would acquire the lock, see the updated state of the hashmap, proceed accordingly.
+
+Every time a line of python code is interpreted and access to the hasmap is required, this mechanism guarantees that only one thread inside the interpreter can access the hashmap at any given moment
+
+
+If interpreter were to allow concurrency by using concurrency, data structures, collections and any components susceptible to race conditions would need to be protected.
+
+Instead of using a dedicated mutex for every one of these components, the official python interpreter uses a single global mutex to protect the entire interpreter core, the part that executes pyton code. This is *Global interpreter lock*
+
+So anytime python scripts wants a thread to be spawned, the interpreter spawns a real Operating system thread. But because the entire interpreter is protected by this single lock, any thread that wants to execute Python code must first acquire it. And since there is only one lock, only one thread can interpret python code at a time.
+
+The result: No parallelalism is possible in Python threads. The limitation is not inherent to python as a language, but to it's interpreter known as CPython.
+
+Different interpreters ike RustPython can perform parallel work(across cores)
+
+### Why was this design choice made in the first place
+Python wasn't written keeping in mind of asynchronisation and parellelism. There was no concurrency and parellelism or threads
+
+When pyhton was released in 1991, threads weren't really that popular, but a few years later all OS suddenly started shipping with a thread API. The creators of it thought for python to support this feature
+
+But the nice thing was that if we were using sockets from pyhton, then all the things we can do wrong with sockets in C would automatically give clear error message
+
+
+Imagine you are developing the Python interpreter itself in C.
+
+Your interpreter is responsible for creating Python objects, allocating memory, modifying lists and dictionaries, maintaining reference counts, and deleting unused objects.
+
+Without the GIL, suppose two threads running on different CPU cores simultaneously modify the same Python list. One thread increases the list's size and reallocates its memory, while another thread is still accessing the old memory location. This could cause memory corruption or crash the interpreter.
+
+To prevent this, you, as the interpreter developer, would need to:
+- Introduce locks around shared internal data structures.
+- Decide when each lock should be acquired and released.
+- Prevent deadlocks, where two threads wait indefinitely for each other's locks.
+- Ensure that memory is not deallocated while another thread is accessing it.
+You would have to consider these problems throughout the interpreter's implementation.
+
+With the GIL, you introduce one global lock. A thread must acquire it before executing Python code and accessing most Python objects through the interpreter. Consequently, you don't need separate locks for every internal operation.
+
+This substantially simplifies the interpreter's implementation.
+
+But the drawback is enormous for CPU-intensive applications. Even if your computer has eight CPU cores and your Python process has eight threads, only one thread can execute Python bytecode at a time in conventional CPython.
+
+Essentially, CPython traded multicore parallelism for simpler internal memory management and synchronization. Java's JVM developers took on more of that synchronization complexity to enable parallel execution.
+
+
+In C and C++, programmers generally have more responsibility for managing memory and synchronizing threads. Python was designed to abstract away much of that complexity.
+
+When multicore processors became widespread in the mid-2000s, the GIL became a much more significant limitation.
+
+By then, Python had a large ecosystem of libraries that depended on the GIL's behavior, making its removal difficult without breaking compatibility.
+
+
+So it wasn't that Python's developers didn't know how to implement parallelism. It was an engineering trade-off that made sense at the time but became increasingly restrictive as hardware evolved.
+
+
+Loading from disk is mostly an I/O wait. The storage device transfers data into RAM, while the CPU can run other work. The CPU still does some work to start and finish the read. And if it’s a JPEG or PNG, the CPU often decodes it too. But with a normal blocking read, your particular thread waits, even though the CPU can work on something else during that time.
+
+
+
+
+
+
+
 
 
 
