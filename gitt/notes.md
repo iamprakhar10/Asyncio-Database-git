@@ -767,8 +767,18 @@ Loading from disk is mostly an I/O wait. The storage device transfers data into 
 
 # How CPU interacts with so many devices
 
+In the same way CPU interacts with memory through a bus, a set of "wires" interconnecting their pins, it is logical to think that I/O devices also communicates with the CPU through a aphysical wired connnection... but it's not the case
+
+I/O devices are much slower than the CPU. Leave the CPU for running programs
 
 
+CPU doesn't control I/O devices, it communicates with them
+
+Since I/O devices have their own microcontrollers, they also come with some form of onboard memory. This can be as simple as latches, flip-flops or small register files inside the controller logic, and for more complicated devices, it might even include dedicated DRAM chips
+
+Memory-Mapped I/O (MMIO) exposes an I/O device controller's onboard memory (such as registers, latches, or DRAM) within the system's memory address space so the CPU can interact with devices using standard load, store, or move instructions
+
+A device is assigned a specific memory address range, and extra routing logic (such as comparators and demultiplexers) determines whether an address on the bus targets main memory or an I/O device
 
 
 
@@ -776,4 +786,101 @@ Loading from disk is mostly an I/O wait. The storage device transfers data into 
 
 
 # Git
-Git is Content adressable file system
+Git is Content adressable file system, it's a key value store where we can insert any type of content and get back a *unique key* that we can later use to retrieve that content
+
+This store is often called object database, and the values are called objects. The key is generated from the object's content using *SHA1(object)*. Which gives us 160 bits long value.
+
+Same objects have the same key, different objects have different keys. Also, git *compresses* the contents of the object using zlib library to save disk space.
+
+The object database is stored in .git/objects and contents of each object are stored in a file. The object file is named after its key
+
+The first byte of the key is used to name the subdirectory and the remaining part is used for the actual file containing the object
+
+The reason why git creates subdirectories is to reduce the number of files per folder, given some file systems for example FAT32 only allow roughly. 65000 files per folder.
+
+
+>>> git hash-object gitt/notes.md -w
+db5d73eebd617763fba8dd5ffea76755514e7a99
+
+We can use *git hash-object* command to store the files in the object database. To see the contents of the file we can use *git cat-file blob* and then pass the ID which is the key that we got when storing the object in the object database.
+
+Note that we are just storing the contents of the file, but not the file name or any other metadata. This type of object is called blob. We can change our working file and store it again, it will have different ID
+
+There are other object types in git
+### Tree
+Tree solves the problem of not having file name associated with the blob.
+
+We can think of a tree as a directory in a file system. It consistes of other directories or files which in git terms means that the tree consists of other trees and blobs. We can inspect one of the trees with *git ls-tree* command
+
+>>>  git ls-tree b755db
+100644 blob 0d2d38687ad4328a577b520a4a472ab118e9ce73    .gitignore
+100644 blob 6324d401a069f4020efcf0ff07442724b52f47c2    .python-version
+040000 tree 0d6649c9370ac8d60d9d7ad433313d08dd4e9aee    BigData
+040000 tree 29eda5af76298cc77605b5d873dd9af762bc23ce    CPU_GPU_CUDA
+040000 tree b2a809a8c28194f15a9b1267acfcbe5e6874fcf7    LLM_Evals
+040000 tree f27375b509a03dd4cf11e63531320765253f42b6    Langchain_langgraph
+040000 tree de0c7dabb6c2c184c356da6c872ea53f7126440a    RAG
+100644 blob a42908c0bf087a26f233d2d352c24309402ff472    README.md
+
+All the folder show up as trees and the files show up as blobs
+A blob stores a file’s contents—just the data, not its filename.
+
+The object folder:  It's all our past versions of stored files all compressed into this folder in different subfolders so they can be quickly found and picked up again
+
+When we do git commit, it takes all our current files, compresses it with zlib library and store them in those folders and uses SHA1 hashing to get a unique name for that particular object.
+
+It creates 3 types of objects
+1. It basically creates an object for commits
+2. Creates an object for a view of the folder
+3. Creates an object for each file
+
+
+===========================================
+*DISPLAY OBJECT TYPE*
+>>> git cat-file -t 44f8dc6078e 
+tree
+>>> git cat-file -t ec2188368c8f
+commit
+===========================================
+*PRINT THE CONTENT*
+>>> git cat-file -p ec2188368c8f 
+tree 44f8dc6078e7c34c10fc2c1119470ce3e7c10060
+parent cf18549bba3f2f1fba4e278b90a2bc621b2f493e
+author Prakhar Singh <prakhars156@gmail.com> 1798298099 +0530
+committer Prakhar Singh <prakhars156@gmail.com> 1798298099 +0530
+
+GIL basics explained
+===========================================
+
+
+
+>>>  git cat-file -p 44f8dc6078e 
+100644 blob 0d2d38687ad4328a577b520a4a472ab118e9ce73    .gitignore
+100644 blob 6324d401a069f4020efcf0ff07442724b52f47c2    .python-version
+040000 tree 0d6649c9370ac8d60d9d7ad433313d08dd4e9aee    BigData
+040000 tree 29eda5af76298cc77605b5d873dd9af762bc23ce    CPU_GPU_CUDA
+040000 tree b2a809a8c28194f15a9b1267acfcbe5e6874fcf7    LLM_Evals
+040000 tree f27375b509a03dd4cf11e63531320765253f42b6    Langchain_langgraph
+040000 tree de0c7dabb6c2c184c356da6c872ea53f7126440a    RAG
+100644 blob a42908c0bf087a26f233d2d352c24309402ff472    README.md
+040000 tree 08626dfaf6194a6a057c252a377853b390e7834d    Redis
+040000 tree a06ffed9f01a8661f268135d48a45d519ae9566e    System_Design
+040000 tree f64090c8f1614110140d12658f96d35c1ea2f298    asyncio
+040000 tree e900f3d01e329c3f911f179973614fd5949c072e    databaase
+
+
+Git stores project history in one object database inside the dot-git objects folder. Blobs hold file contents, trees connect names to blobs and subtrees, and commits point to a snapshot’s top tree and earlier commits. Branches are movable names for commits. Together, those links form a directed acyclic graph, with unchanged objects reused.
+
+tree is the object which is the view of the folder
+parent hashis the previous commit, useful if we want to go backwards in time
+
+Unfortunately, commit IDs are SHA1 values which are not quiet user friendly and are difficult to remember. To solve this problem git introduces a branch, which is just a referance to a commit and we can give it any name.
+
+Nex time we want to look at the project state, we can refer to it via a branch name instead of commit id.
+
+Commits are immutable because their IDs are computed from their content. If the content changes, then the ID will too change
+Branches are mutable, so we can change them at any time. Infact each time we commit a change to the git repository the current branch is automatically updated to reference the latest commit.
+
+A commit is a snapshot of the project with additional informations such as author, time, previous commit etc
+
+*git init* creates a .git repository; it doesn’t sandbox the Git process. Normally, Git works within that repository, but the process still runs with your user permissions. So anything else your account can access isn’t blocked just because it’s outside the project.
