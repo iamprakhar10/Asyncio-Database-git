@@ -899,3 +899,11 @@ Your main confusion was whether Git stores changes or complete versions, and whi
 A commit is created at whatever HEAD points to. Normally HEAD is attached to a branch, so the new commit becomes that branch’s new tip. In detached HEAD, the commit is still made, but no branch moves to it.
 
 If you want to load an old snapshot, without continuing a branch, use detached HEAD. It updates your files to that commit, while leaving your branches where they are. Or you can switch to an existing branch if that branch already points to the snapshot you want.
+
+###### Technically commit never knows which branch did it
+Exactly. A commit stores its snapshot, parent commits, author, message, and so on—but not “I belong to branch X.” Branches are movable names outside the commit, and the same commit can be reachable from several branches—or none.
+
+
+a tag is a name Git uses to mark a meaningful point in history, usually a commit like a release. There are two types. A lightweight tag is only a reference whose stored value is usually the target commit’s ID. An annotated tag adds a separate tag object containing the target ID, tagger, date, message, and maybe a signature. That object is immutable. The tag name itself is a reference, so Git can technically move or delete it. Moving an annotated tag creates a new tag object, then repoints the name. But because tags are meant to be stable—especially after sharing—treat them as fixed.
+
+A branch name simply resolves to its tip commit. So you can merge a branch name, or a specific commit ID. Git then brings in the reachable history that main doesn’t already contain.
