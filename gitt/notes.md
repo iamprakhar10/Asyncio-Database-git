@@ -884,3 +884,18 @@ Branches are mutable, so we can change them at any time. Infact each time we com
 A commit is a snapshot of the project with additional informations such as author, time, previous commit etc
 
 *git init* creates a .git repository; it doesn’t sandbox the Git process. Normally, Git works within that repository, but the process still runs with your user permissions. So anything else your account can access isn’t blocked just because it’s outside the project.
+
+*.git/index* is Git’s staging area, stored as a file. When you run git add, Git records the file’s current contents and path there, pointing to the stored object. Then git commit uses that staged snapshot to build the next commit. It’s what lets you choose some changes for the next commit while leaving other edits unstaged.
+
+The index file is Git’s staging area, stored at .git/index. It records the exact snapshot you’re preparing for the next commit: each path, its blob hash, and some metadata. git add updates it; git commit turns it into trees and a commit object.
+
+the contents of object files are zip encrypted
+
+git database is just flat list of objects, but the speciality og git is that it has the internal knowledge to all the pointers to get the correct version
+
+Your main confusion was whether Git stores changes or complete versions, and which object stores what. Git commits snapshots: blobs hold complete file contents, trees hold names and folders, and commits point to the root tree and parent commits. The index is the staging file: git add stores or reuses a blob and maps the path to it; git commit creates the trees and commit object. You also mixed up branch history: a branch is a movable commit pointer, while HEAD identifies the current branch or commit. And separately, Git inherits your user permissions; git init does not sandbox it.
+
+
+A commit is created at whatever HEAD points to. Normally HEAD is attached to a branch, so the new commit becomes that branch’s new tip. In detached HEAD, the commit is still made, but no branch moves to it.
+
+If you want to load an old snapshot, without continuing a branch, use detached HEAD. It updates your files to that commit, while leaving your branches where they are. Or you can switch to an existing branch if that branch already points to the snapshot you want.
