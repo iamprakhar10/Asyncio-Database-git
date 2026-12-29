@@ -907,3 +907,29 @@ Exactly. A commit stores its snapshot, parent commits, author, message, and so o
 a tag is a name Git uses to mark a meaningful point in history, usually a commit like a release. There are two types. A lightweight tag is only a reference whose stored value is usually the target commit’s ID. An annotated tag adds a separate tag object containing the target ID, tagger, date, message, and maybe a signature. That object is immutable. The tag name itself is a reference, so Git can technically move or delete it. Moving an annotated tag creates a new tag object, then repoints the name. But because tags are meant to be stable—especially after sharing—treat them as fixed.
 
 A branch name simply resolves to its tip commit. So you can merge a branch name, or a specific commit ID. Git then brings in the reachable history that main doesn’t already contain.
+
+### Git merge
+Git merge takes two diverged branches and ties them together. It keeps every single commit from both branches exactly the way they were, then it adds one brand new commit called a merged commit. This new commit has two parent commit, the latest commit of/on branchA and latest commit of/on branch B. Together they represent the exact moment the work joined back together. The history keeps it's branch shape.
+
+However heavily merged repositories can become hard to read. This problem is solved by git Rebase
+
+### Git Rebase
+A git Rebase literally changes the history of our repository. It lifts our feature commits off the original starting point, then it replays them one by one on top of the latest main branch. And because these commits are applied to a new location, git generates a completely new ID for each replayed commit. And then history is then written into one straight line *completely removing the branch shape*
+
+For a while, the reflog can point to the old tip, and git range-diff can compare old and new commit series. But if the old commits are eventually cleaned up and no other record exists, you can’t reconstruct the exact old history from the new commits alone.
+
+The author is who originally wrote the change. The committer is who created that particular commit object. Usually they’re the same. But after a rebase or cherry-pick the author can remain the original person, while the committer is the person who replayed or applied it.
+
+For each commit being replayed, Git typically does a three-way merge—using the old commit’s parent, the old commit, and the new tip so far. It creates a new commit, then repeats. That’s why rebase can stop for conflicts multiple times, while a merge usually resolves them once.
+
+It is useful when we are tiding up our local branch. It is highly useful *right before we open a pull request*
+
+No, you are not understanding my question .I'm asking , that my friend's branch hasn't been merged in origin main .But what if I fetched it ,and in my local uh git repository, I merged my friend's branch into origin main ,and then I pushed it  into GitHub ,what will happen then
+Let me trace that exact pointer path.
+
+Yes. More precisely: after fetch, if you check out origin slash main directly, you’re detached. You can merge your friend’s branch into that detached HEAD. Origin slash main itself still doesn’t move. But if you then explicitly push HEAD to origin’s main—git push origin HEAD colon main—and GitHub accepts it, GitHub’s main will include your friend’s changes. That can happen even though nobody merged it on GitHub or used local main. Branch protection or permissions may prevent that push.
+
+Yes. You can move any local branch to any commit available in your local Git object database, including commits downloaded through git fetch. Be careful, though. Moving a branch can leave its previous commits unreachable from any branch.
+
+
+Remember, a pull request is not the same as git pull. It is a GitHub mechanism for proposing, reviewing and merging changes from one branch into another.
