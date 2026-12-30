@@ -900,6 +900,8 @@ A commit is created at whatever HEAD points to. Normally HEAD is attached to a b
 
 If you want to load an old snapshot, without continuing a branch, use detached HEAD. It updates your files to that commit, while leaving your branches where they are. Or you can switch to an existing branch if that branch already points to the snapshot you want.
 
+Your project view follows your own HEAD. Normally, HEAD points to a local branch, which points to a commit; in detached HEAD, it points directly to a commit. Your files reflect that commit, plus uncommitted edits. Origin slash HEAD is different: it’s mostly a convenience pointer to the remote’s default branch, and usually doesn’t affect your files or normal day-to-day work
+
 ###### Technically commit never knows which branch did it
 Exactly. A commit stores its snapshot, parent commits, author, message, and so on—but not “I belong to branch X.” Branches are movable names outside the commit, and the same commit can be reachable from several branches—or none.
 
@@ -933,3 +935,7 @@ Yes. You can move any local branch to any commit available in your local Git obj
 
 
 Remember, a pull request is not the same as git pull. It is a GitHub mechanism for proposing, reviewing and merging changes from one branch into another.
+
+On shared team repositories, direct pushes to main are usually rare. You push a feature branch, open a pull request, run checks, review, then merge. Direct pushes may be okay for solo projects or an approved emergency fix.
+
+For HEAD, run *git log HEAD* For a branch, run git log main, or replace main with your branch name. Plain git log also starts from HEAD.
