@@ -231,3 +231,142 @@ Because they share the same initial memory layout, CPython can use a generic PyO
 
 When we are embedding structs into structs, then pointers are being stored or the whole struct object is stored
 If you write an inner struct directly as a member, the whole inner struct is stored inline, as part of the outer struct. Not a pointer. If you declare the member with a star, then only a pointer is stored there, and the inner struct lives somewhere else. So CPython’s common object header is embedded inline, while a field like the type pointer really is a pointer.
+
+Literals are ficed
+          PROCESS VIRTUAL ADDRESS SPACE
+        ┌──────────────────────────────┐
+        │            STACK             │
+        │ Local variables, call frames │
+        ├──────────────────────────────┤
+        │                              │
+        │ Other mappings, unused space │
+        │                              │
+        ├──────────────────────────────┤
+        │             HEAP             │
+        │ malloc(), calloc(), realloc()│
+        ├──────────────────────────────┤
+        │             BSS              │ ┐
+        │ Zero-initialized globals     │ │
+        ├──────────────────────────────┤ │ Static
+        │            DATA              │ │ storage
+        │ Nonzero-initialized globals  │ │ duration
+        ├──────────────────────────────┤ │
+        │        READ-ONLY DATA        │ │
+        │ String literals, constants   │ ┘
+        ├──────────────────────────────┤
+        │        TEXT SEGMENT          │
+        │ Machine instructions         │
+        └──────────────────────────────┘
+
+
+######  What is executable? Is it the text segment
+Not quite. An executable is a file, like the program produced by the compiler and linker. It contains—or describes—several things: machine code, read-only data, initial values for some variables, plus headers and other metadata. When you run it, the operating system uses that file to create a process and map its code into an executable memory region—what we call the text segment. So the text segment is typically one part of the running process, not the whole executable.        
+
+##### Suppose you want to count how many times a function has been called.
+###### 1. Using a normal local variable
+
+#include <stdio.h>
+
+void counter(void) {
+    int count = 0;
+    count++;
+    printf("%d\n", count);
+}
+
+int main(void) {
+    counter();
+    counter();
+    counter();
+    return 0;
+}
+
+Output:
+1
+1
+1
+
+Every function call creates a new count initialized to zero. When the function returns, that variable ceases to exist.
+
+
+###### 2. Using a global variable
+#include <stdio.h>
+
+int count = 0;
+
+void counter(void) {
+    count++;
+    printf("%d\n", count);
+}
+
+int main(void) {
+    counter();
+    counter();
+
+    count = 100;  // Allowed
+
+    counter();
+    return 0;
+}
+
+Output:
+1
+2
+101
+
+The variable survives between function calls, but other functions can also modify it.
+
+###### 3. Using a static local variable
+#include <stdio.h>
+
+void counter(void) {
+    static int count = 0;
+    count++;
+    printf("%d\n", count);
+}
+
+int main(void) {
+    counter();
+    counter();
+
+    // count = 100;  // Compilation error
+
+    counter();
+    return 0;
+}
+
+Output:
+1
+2
+3
+
+Here, count is initialized only once and retains its value throughout the program's execution. However, its name is accessible only inside counter()
+
+###### So we have to use static keyword to make any variable static
+If you mean a variable inside a function that remembers its value between calls, yes—write static. But a variable declared outside all functions already lasts for the whole program without static. Adding static there mainly restricts it to that one C file.
+
+###### Okay, so if I want to access that variable from other C files, it won't be possible
+Correct—if it’s a file-scope variable declared static, another C file can’t refer to it by name. If you want to share it, define it in one C file without static, then declare it with extern in a header the other C files include.
+
+*An executable is the file used to start a process. It contains machine code, read-only data, initial values for program-long variables, a description of zero-filled space, and loading metadata. The operating system uses that to create the process memory. The stack and heap are set up at runtime.*
+
+###### So if a function is running, it doesn't mean that it will use only stack
+Exactly. While a function runs, its own call information and many ordinary locals may use the stack or registers. But the function can also access heap memory, globals, static variables, and read-only data through addresses or names. A function isn’t confined to one memory region; it uses whatever objects its instructions refer to.
+
+Python is dynamically typed because a name doesn’t have one fixed type.
+
+For example, x can first refer to an integer object, then later refer to a string object. The type belongs to the object, and Python checks whether an operation makes sense while the program runs. In C, a variable has a declared type, like int x, and it remains an integer variable. The compiler uses that type before the program runs to check code and decide how values are represented and handled. So, roughly: Python names can be rebound to objects of different types at runtime, while C variables have types established in advance.
+
+###### In Python ,global variables are stored in stack or not
+Not on the stack. In CPython, a global name is stored in the module’s global dictionary. That dictionary holds a reference to a Python object, which is generally in dynamically allocated memory—broadly, the heap. The stack is for active function-call machinery, not for keeping module globals. Other Python implementations may arrange memory differently.
+
+
+# How is a function stored in memory?
+
+def add(a, b):
+    return a + b
+
+There are three different stages involved.
+- Compilation of the function.
+- Creation of the function object.
+- Execution of the function.
+Each involves a different C structure.

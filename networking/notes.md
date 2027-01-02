@@ -1,13 +1,13 @@
 Getting to a server in localhost
 
-A socket is just a door from an app into the kernel, one for each conversation. 
+*A socket is just a door from an app into the kernel*, one for each conversation. 
 Eg. chrome's socket
 
 HTTP request is made first by browser(just made)
 
 Inside the kernel, two pieces of network code wrap the request.
-1. TCP puts a small header in front with two port numbers, one the kernel pickedd for thr browser and 8000
-2. Then IP puts its own header in frony of that with 2 addresses, from 127.0.0.1 to 127.0.0.1(we'll open both headers up later). They live in kernel, in software
+1. (WHICH PROGRAM) TCP puts a small header in front with two port numbers, one the kernel pickedd for thr browser and 8000
+2. (WHICH MACHINE) Then IP puts its own header in frony of that with 2 addresses, from 127.0.0.1 to 127.0.0.1(we'll open both headers up later). They live in kernel, in software
 
 Then the kernel reads the address and sees it's the same computer. So the wrapped request never go near the wifi chip. It goes through a loopback, a pretend network card made made of software and turns right around back up the stack.
 
@@ -40,7 +40,7 @@ The phone computes a number from every byte of the frame. The router computes it
 
 Those two frame addresses are known as MAC addresses
 
-MAC address is just the network chip's own name tag on its local network. it's 48 bits long, written as 6 pairs of hexadecimal gigits, which counts from 0-9 and a-f. MAC addresses are primarily assigned by device manufacturers. first half tells which company amde it, softwares still can change the address though
+*MAC address is just the network chip's own name tag on its local network.* it's 48 bits long, written as 6 pairs of hexadecimal gigits, which counts from 0-9 and a-f. MAC addresses are primarily assigned by device manufacturers. first half tells which company amde it, softwares still can change the address though
 
 Everything on same wifi hears every frame. Each chip keeps only thr frames with it's own mac address and ignores the rest. Normally that is. nothing stops a chip from keeping them and soon we'll meet a stranger who does.
 
